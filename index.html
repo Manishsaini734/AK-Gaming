@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="AK Gaming esports community, tournaments, and gameplay videos.">
+<title>AK GAMING | Pro Gaming</title>
+<style>
+:root{--red:#ff2020;--bg:#080808;--panel:#171717;--white:#fff}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bg);color:var(--white);font-family:Arial,sans-serif}
+header{background:#111;padding:16px 5%;display:flex;align-items:center;justify-content:space-between;border-bottom:2px solid var(--red);position:sticky;top:0;z-index:10}
+.logo{font-size:25px;font-weight:900;color:var(--red)}
+nav{display:flex;gap:15px;flex-wrap:wrap}
+nav a{color:white;text-decoration:none;font-size:14px}
+nav a:hover{color:var(--red)}
+button,.btn{background:var(--red);color:white;border:0;padding:12px 18px;border-radius:6px;cursor:pointer;font-weight:bold;text-decoration:none}
+button:hover,.btn:hover{background:#bd0000}
+.hero{min-height:380px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:40px 15px;background:linear-gradient(120deg,#260000,#111,#360000)}
+.hero h1{font-size:clamp(38px,8vw,70px);color:var(--red)}
+.hero p{margin:15px 0 25px;color:#ddd}
+section{padding:45px 6%}
+.heading{color:var(--red);font-size:28px;margin-bottom:22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.card{background:var(--panel);padding:23px;border-radius:12px;border:1px solid #303030}
+.card h3{margin-bottom:12px}
+.card p{color:#bbb;line-height:1.6}
+.card button{margin-top:15px}
+input,select,textarea{width:100%;padding:13px;background:#242424;color:white;border:1px solid #444;border-radius:6px;margin:8px 0 14px}
+label{color:#ddd;font-size:14px}
+.formbox{max-width:500px}
+.modal{display:none;position:fixed;inset:0;background:#000d;z-index:20;align-items:center;justify-content:center;padding:15px}
+.modal-content{background:#171717;padding:25px;width:100%;max-width:420px;border:1px solid var(--red);border-radius:12px;max-height:90vh;overflow:auto}
+.close{float:right;background:#444;padding:7px 12px}
+.video{width:100%;aspect-ratio:16/9;border:0;border-radius:8px;margin-top:15px}
+.admin{display:none}
+footer{text-align:center;background:#111;padding:25px;color:#aaa;border-top:1px solid #333}
+#message{margin:10px 0;color:#ff7777}
+@media(max-width:600px){header{flex-direction:column;gap:13px}nav{justify-content:center}nav a{font-size:12px}}
+</style>
+</head>
+<body>
+<header>
+ <div class="logo">AK GAMING</div>
+ <nav aria-label="Main navigation">
+  <a href="#home">Home</a><a href="#games">Games</a><a href="#tournament">Tournament</a><a href="#videos">Videos</a><a href="#admin">Admin</a>
+ </nav>
+ <button onclick="openAuth()">Login</button>
+</header>
+<div class="hero" id="home">
+ <h1>AK GAMING</h1><h2>PLAY LIKE A PRO 🔥</h2>
+ <p>PRO HEADSHOT | ESPORTS | GAMING COMMUNITY</p>
+ <button onclick="openAuth()">JOIN AK GAMING</button>
+</div>
+<section id="games">
+ <h2 class="heading">🔥 POPULAR GAMES</h2>
+ <div class="cards">
+  <div class="card"><h3>FREE FIRE MAX</h3><p>Headshot gameplay and battle royale action.</p><button onclick="showInfo('Free Fire MAX')">Explore</button></div>
+  <div class="card"><h3>BGMI</h3><p>Battle royale and competitive matches.</p><button onclick="showInfo('BGMI')">Explore</button></div>
+  <div class="card"><h3>MINECRAFT</h3><p>Survival, crafting and adventures.</p><button onclick="showInfo('Minecraft')">Explore</button></div>
+ </div>
+</section>
+<section id="tournament">
+ <h2 class="heading">🏆 TOURNAMENT REGISTRATION</h2>
+ <div class="card formbox">
+  <form id="tournamentForm">
+   <label for="playerName">Player Name</label><input id="playerName" required placeholder="Enter your name">
+   <label for="playerUID">Game UID</label><input id="playerUID" required placeholder="Enter your game UID">
+   <label for="game">Game</label><select id="game"><option>Free Fire MAX</option><option>BGMI</option><option>Minecraft</option></select>
+   <label for="phone">Phone Number</label><input id="phone" type="tel" required pattern="[0-9]{10}" placeholder="10 digit mobile number">
+   <button type="submit">REGISTER NOW</button>
+  </form>
+  <p id="tournamentMessage" role="status"></p>
+ </div>
+</section>
+<section id="videos">
+ <h2 class="heading">🎬 AK GAMING VIDEOS</h2>
+ <div class="cards"><div class="card"><h3>Latest Gameplay</h3><p>Watch AK Gaming videos.</p><div id="videoList"></div></div></div>
+</section>
+<section id="account">
+ <h2 class="heading">👤 PLAYER ACCOUNT</h2>
+ <div class="card"><p id="accountStatus">You are not logged in.</p><button onclick="openAuth()">Login / Signup</button><button onclick="logout()">Logout</button></div>
+</section>
+<section id="admin">
+ <h2 class="heading">⚙️ ADMIN PANEL</h2>
+ <div class="card formbox" id="adminLogin">
+  <h3>Admin Login</h3><input id="adminPassword" type="password" placeholder="Admin password">
+  <button onclick="adminLogin()">LOGIN AS ADMIN</button><p id="adminMessage" role="status"></p>
+ </div>
+ <div class="admin" id="adminDashboard">
+  <h3>Welcome Admin 🔥</h3><p id="totalPlayers"></p>
+  <h3 style="margin-top:20px">Tournament Entries</h3><div id="entries"></div>
+  <h3 style="margin-top:25px">Add YouTube Video</h3>
+  <input id="videoTitle" placeholder="Video title"><input id="videoURL" placeholder="YouTube video URL">
+  <button onclick="addVideo()">ADD VIDEO</button><div id="adminVideos"></div>
+  <button onclick="adminLogout()" style="margin-top:20px;background:#444">ADMIN LOGOUT</button>
+ </div>
+</section>
+<footer><h3 style="color:#ff2020">AK GAMING</h3><p>© 2026 AK Gaming. All Rights Reserved.</p><p>Made for Gamers ❤️</p></footer>
+<div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+ <div class="modal-content">
+  <button class="close" onclick="closeAuth()" aria-label="Close">X</button>
+  <h2 id="authTitle" style="color:#ff2020;margin:20px 0">AK GAMING ACCOUNT</h2>
+  <div id="authForms">
+   <h3>Login</h3><input id="loginEmail" type="email" placeholder="Email"><input id="loginPassword" type="password" placeholder="Password"><button onclick="login()">LOGIN</button>
+   <hr style="margin:20px 0;border-color:#444">
+   <h3>Signup</h3><input id="signupName" placeholder="Your Name"><input id="signupEmail" type="email" placeholder="Email"><input id="signupPassword" type="password" placeholder="Create Password"><button onclick="signup()">CREATE ACCOUNT</button>
+  </div>
+  <p id="message" role="status"></p>
+ </div>
+</div>
+<script>
+// Demo website storage; all data is kept only in this browser.
+const getData=key=>JSON.parse(localStorage.getItem(key)||'[]');
+const saveData=(key,data)=>localStorage.setItem(key,JSON.stringify(data));
+function openAuth(){document.getElementById('authModal').style.display='flex'}
+function closeAuth(){document.getElementById('authModal').style.display='none'}
+function signup(){
+ const name=document.getElementById('signupName').value.trim();
+ const email=document.getElementById('signupEmail').value.trim().toLowerCase();
+ const password=document.getElementById('signupPassword').value;
+ if(!name||!email||password.length<6){message('Enter details. Password must be 6+ characters.');return}
+ const users=getData('akUsers');
+ if(users.some(u=>u.email===email)){message('Email already registered!');return}
+ users.push({name,email,password});saveData('akUsers',users);message('Account created! Please login.');
+}
+function login(){
+ const email=document.getElementById('loginEmail').value.trim().toLowerCase();
+ const password=document.getElementById('loginPassword').value;
+ const user=getData('akUsers').find(u=>u.email===email&&u.password===password);
+ if(!user){message('Wrong email or password!');return}
+ sessionStorage.setItem('akCurrentUser',JSON.stringify({name:user.name,email:user.email}));updateAccount();closeAuth();alert('Welcome to AK Gaming '+user.name+'!');
+}
+function message(text){document.getElementById('message').textContent=text}
+function logout(){sessionStorage.removeItem('akCurrentUser');updateAccount()}
+function updateAccount(){
+ const user=JSON.parse(sessionStorage.getItem('akCurrentUser')||'null');
+ document.getElementById('accountStatus').textContent=user?'Welcome '+user.name+' ('+user.email+')':'You are not logged in.';
+}
+updateAccount();
+document.getElementById('tournamentForm').addEventListener('submit',function(e){
+ e.preventDefault();
+ const entry={name:document.getElementById('playerName').value,uid:document.getElementById('playerUID').value,game:document.getElementById('game').value,phone:document.getElementById('phone').value};
+ const entries=getData('akEntries');entries.push(entry);saveData('akEntries',entries);
+ document.getElementById('tournamentMessage').textContent='Registration saved successfully!';this.reset();renderEntries();
+});
+function showInfo(game){alert('Welcome to AK Gaming: '+game)}
+// Demo only: this client-side password is visible in the website source.
+const ADMIN_PASSWORD='AKADMIN123';
+function adminLogin(){
+ const password=document.getElementById('adminPassword').value;
+ if(password===ADMIN_PASSWORD){sessionStorage.setItem('akAdmin','true');document.getElementById('adminLogin').style.display='none';document.getElementById('adminDashboard').style.display='block';renderEntries();renderVideos()}
+ else document.getElementById('adminMessage').textContent='Incorrect password!';
+}
+function adminLogout(){sessionStorage.removeItem('akAdmin');document.getElementById('adminLogin').style.display='block';document.getElementById('adminDashboard').style.display='none'}
+function renderEntries(){
+ const entries=getData('akEntries');document.getElementById('totalPlayers').textContent='Total registrations: '+entries.length;
+ document.getElementById('entries').innerHTML=entries.map((e,i)=>`<div class="card" style="margin-top:10px"><b>${escapeHTML(e.name)}</b><p>UID: ${escapeHTML(e.uid)}</p><p>Game: ${escapeHTML(e.game)}</p><p>Phone: ${escapeHTML(e.phone)}</p><button onclick="deleteEntry(${i})">DELETE</button></div>`).join('')||'No registrations yet.';
+}
+function deleteEntry(i){if(!confirm('Delete this registration?'))return;const entries=getData('akEntries');entries.splice(i,1);saveData('akEntries',entries);renderEntries()}
+function youtubeID(url){
+ try{const u=new URL(url);if(u.hostname==='youtu.be')return u.pathname.slice(1);if(['youtube.com','www.youtube.com','m.youtube.com'].includes(u.hostname)){if(u.pathname==='/watch')return u.searchParams.get('v');if(u.pathname.startsWith('/embed/'))return u.pathname.split('/')[2];if(u.pathname.startsWith('/shorts/'))return u.pathname.split('/')[2]}}catch(e){}
+ return null;
+}
+function addVideo(){
+ const title=document.getElementById('videoTitle').value.trim();const id=youtubeID(document.getElementById('videoURL').value.trim());
+ if(!title||!id){alert('Enter a valid YouTube URL and title.');return}
+ const videos=getData('akVideos');videos.push({title,id});saveData('akVideos',videos);document.getElementById('videoTitle').value='';document.getElementById('videoURL').value='';renderVideos();
+}
+function renderVideos(){
+ const videos=getData('akVideos');
+ document.getElementById('videoList').innerHTML=videos.map(v=>`<div style="margin-top:15px"><b>${escapeHTML(v.title)}</b><iframe class="video" src="https://www.youtube-nocookie.com/embed/${encodeURIComponent(v.id)}" title="${escapeHTML(v.title)}" allowfullscreen></iframe></div>`).join('')||'Videos coming soon!';
+ document.getElementById('adminVideos').innerHTML=videos.map((v,i)=>`<p style="margin-top:10px">${escapeHTML(v.title)} <button onclick="deleteVideo(${i})">DELETE</button></p>`).join('');
+}
+function deleteVideo(i){const videos=getData('akVideos');videos.splice(i,1);saveData('akVideos',videos);renderVideos()}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+renderVideos();
+</script>
+</body>
+</html>
